@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' 'sha256-5DP6OJ7SVrgr9/HJi0RkCCPfT+yChpOiJCqPbiCV8r4=' 'sha256-xpMv46LV3AUKCfCzlBC+BXru3PKojjtTh4hoSWAFwAo=' 'sha256-u9QdJy+khzU+M0GlnEKTKs79bN4p6Xp1/J2HM0A1YT0=' 'sha256-fYfMab+kc97m1KiU8UOW7n1gCmyloSr7xHT+jW/+b5A=' 'sha256-xHaydhi3/fnhAzWStszLMBfh5aoV3Y5fsC9X8D7rIzo=' 'sha256-N/GkEJ0v91fkgeByy8QbkE1lOlVBM+Vt7dZAQNUS0qI=' 'sha256-jgsnXGnnA2i7phmezKdxk02SUKcp3hGkDUcGb/oaWjw=' 'sha256-4YZpmmVOY5axRzA6XL4RrXQ9JRieQ2/cEpEP8hPsEuw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; media-src data: blob:; frame-src 'self' blob:"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>CA Admin</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' 'sha256-h6xLtVC0990I6wHPdN7Dx0sHeFUoiRldPqH4x1hsNk4=' 'sha256-xpMv46LV3AUKCfCzlBC+BXru3PKojjtTh4hoSWAFwAo=' 'sha256-IZjU7f/45rsrIB/SpqDCm3GRzDi2kKA/aL4/HsV2sqk=' 'sha256-fYfMab+kc97m1KiU8UOW7n1gCmyloSr7xHT+jW/+b5A=' 'sha256-xHaydhi3/fnhAzWStszLMBfh5aoV3Y5fsC9X8D7rIzo=' 'sha256-N/GkEJ0v91fkgeByy8QbkE1lOlVBM+Vt7dZAQNUS0qI=' 'sha256-jgsnXGnnA2i7phmezKdxk02SUKcp3hGkDUcGb/oaWjw=' 'sha256-NgUi1gA3wNxyye3sHAV23yURN0quw41nvverx+OrquM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; media-src data: blob:; frame-src 'self' blob:"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>CA Admin</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#521329">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -125,6 +125,7 @@ function iaIntro(P,wait){
     const ck=await crypto.subtle.importKey('raw',Uint8Array.from(un64(k),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
     return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},ck,buf.slice(12)))}
   function ask(note){mode='ask';go(false);$('m').textContent=note;$('u').hidden=!HQ;$('t').hidden=$('b').hidden=false;$('b').textContent='Connect';if(HQ&&c&&c.url)$('u').value=c.url}
+  let taip=false;
   function retry(note){mode='retry';go(false);$('m').textContent=note;$('u').hidden=$('t').hidden=true;$('b').hidden=false;$('b').textContent='Retry'}
   async function boot(){
     if(!c||!c.token){out();return ask(HQ?'Connect to your HQ':'Enter your access token')}
@@ -137,12 +138,12 @@ function iaIntro(P,wait){
       show(html);
     }catch(e){
       if(e.code==='forbidden'){out();return ask(MSG.forbidden)}
-      if(e.code==='bad_response')return ask(MSG.bad_response);
+      if(e.code==='bad_response')return HQ&&taip?ask(MSG.bad_response):retry('Google is having a problem. Try again in a minute.');   // token tak salah: jangan minta semula
       retry(MSG[e.code]||'Could not open the app.')}}
   document.querySelector('form').onsubmit=ev=>{ev.preventDefault();
     if(mode==='ask'){const url=HQ?$('u').value.trim():API,token=$('t').value.trim();
       if(HQ&&!okUrl(url)){$('m').textContent='Paste the full web app URL that ends in /exec.';return}
-      if(!token)return;c={url,token};put(KS,null)}
+      if(!token)return;c={url,token};taip=true;put(KS,null)}
     boot()};
   boot();
 })();
