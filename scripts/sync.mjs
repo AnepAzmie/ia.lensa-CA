@@ -68,7 +68,9 @@ if (process.env.SELFBOOK_CSV_URL) {
 }
 const next = { booked: sort(booked), selfb: sort(selfb), blocked: sort(prev.blocked || []) };
 const same = JSON.stringify([next.booked, next.selfb, next.blocked]) === JSON.stringify([prev.booked, prev.selfb, prev.blocked]);
-if (!same) {
+// client menolak data.json lebih tua 2 jam: segarkan cap masa tiap ~50 minit walaupun tiada perubahan (hanya bila semua form berjaya dibaca)
+const umur = Date.now() - Date.parse(String(prev.updated) + ':00+08:00');
+if (!same || (!failed && !(umur < 50 * 60e3))) {
   next.updated = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16);
   fs.writeFileSync(FILE, JSON.stringify({ updated: next.updated, booked: next.booked, selfb: next.selfb, blocked: next.blocked }, null, 1) + '\n');
   console.log('data.json dikemas kini:', next.booked.length, 'tempahan');
