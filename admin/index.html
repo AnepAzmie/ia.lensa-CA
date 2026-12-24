@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>CA Admin</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' 'sha256-f4I2+Zbe36CyRQisK03GIHohU0R1Hu3VrcPRqiGZdbE=' 'sha256-f/e6PUziqjlT2p53BkO9YIxqSLhDfL+gWx9AN8taoS0=' 'sha256-M3wzqHSuxd5G6fpCkrbPSw9RlmBdIZ7283CNCBK+Vio=' 'sha256-fYfMab+kc97m1KiU8UOW7n1gCmyloSr7xHT+jW/+b5A=' 'sha256-xHaydhi3/fnhAzWStszLMBfh5aoV3Y5fsC9X8D7rIzo=' 'sha256-N/GkEJ0v91fkgeByy8QbkE1lOlVBM+Vt7dZAQNUS0qI=' 'sha256-jgsnXGnnA2i7phmezKdxk02SUKcp3hGkDUcGb/oaWjw=' 'sha256-4YZpmmVOY5axRzA6XL4RrXQ9JRieQ2/cEpEP8hPsEuw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; media-src data: blob:; frame-src 'self' blob:"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>CA Admin</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#521329">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -16,6 +16,7 @@
 <script>
 /* Public gate: the app itself is app.enc (AES-GCM). Its key is handed out by the private backend only after the access token is accepted. */
 (function(){
+  if(self!==top){document.body.textContent='';return}   // jangan benarkan page ni dibungkus dalam laman lain (clickjacking)
   const HQ=false,API="https://script.google.com/macros/s/AKfycbzHuf7H4HfnI09jLdNfbl_JH5UpJtlABkrw7_u9Eml4jWCtwBJh3ma_J-_KeElxGoY/exec",LS=HQ?'hq_api':'ca_admin_token',KS=LS+'_k',$=i=>document.getElementById(i);
   const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   const un64=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/')),okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(u);
@@ -97,9 +98,10 @@ function iaIntro(P,wait){
   const go=v=>{$('g').className=v&&quiet?'q':'';if(v){if(!I)I=quiet?{app(w){w()},stop(){}}:iaIntro('../',true)}else if(I){I.stop();I=null}};
   function show(html){
     // fon tak lagi menahan paparan: tiada kelip kosong antara animasi dan app
-    html=html.replace(/<link rel="stylesheet" href="(https:\/\/fonts[^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" onload="this.media=\'all\'">');
+    html=html.replace(/<link rel="stylesheet" href="(https:\/\/fonts[^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" data-fon>');
     const J=I;I=null;
-    J.app(()=>{document.open();document.write(html);document.close()},{heavy:HQ,state:()=>{
+    J.app(()=>{document.open();document.write(html);document.close();
+      document.querySelectorAll('link[data-fon]').forEach(l=>{const f=()=>{l.media='all'};l.sheet?f():l.onload=f})},{heavy:HQ,state:()=>{
       const l=document.getElementById('hq-lock')||document.querySelector('#adm-t,#adm-r');if(l)return 2;
       const o=document.getElementById('adm-ov');return o&&o.style.display!=='none'?0:1}})}
   if(/[?&]logout=1/.test(location.search)){out();history.replaceState(null,'',location.pathname)}
